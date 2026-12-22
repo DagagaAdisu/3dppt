@@ -103,49 +103,54 @@ export default function App() {
     const simPga =
       HISTORICAL_QUAKES.find((q) => q.id === HISTORICAL_QUAKES[2].id)?.pgaG ?? 0.9;
 
-    const world = new ObservatoryWorldManager(
-      mount,
-      {
-        slideIndex: 0,
-        overviewMode: false,
-        filterView: 'isolated',
-        mmiTestPga: 0.2,
-        simActive: false,
-        simMagnitude: 9.1,
-        simPga,
-        simFreqHz: 2.1,
-        simDurationSec: 22,
-        simStartTime: 0,
-        adminXray: false,
-        adminMood: 'night',
-        adminAngle: 'front',
-        adminQuakeActive: false,
-        adminQuakePga: 0.55,
-        adminQuakeFreq: 2.2,
-        adminQuakeDur: 14,
-        adminQuakeStartTime: 0,
-      },
-      {
-        onSelectStation: (idx) => {
-          setIsSubTransition(false);
-          setOverviewMode(false);
-          setSlideIndex(idx);
-          soundEngine.playTransition(1);
+    let world: ObservatoryWorldManager | null = null;
+    try {
+      world = new ObservatoryWorldManager(
+        mount,
+        {
+          slideIndex: 0,
+          overviewMode: false,
+          filterView: 'isolated',
+          mmiTestPga: 0.2,
+          simActive: false,
+          simMagnitude: 9.1,
+          simPga,
+          simFreqHz: 2.1,
+          simDurationSec: 22,
+          simStartTime: 0,
+          adminXray: false,
+          adminMood: 'night',
+          adminAngle: 'front',
+          adminQuakeActive: false,
+          adminQuakePga: 0.55,
+          adminQuakeFreq: 2.2,
+          adminQuakeDur: 14,
+          adminQuakeStartTime: 0,
         },
-        onProjectedStations: (coords) => {
-          setProjectedStations(coords);
-        },
-        onAdminTelemetry: (telemetry) => {
-          setAdminTelemetry(telemetry);
-          soundEngine.modulateActiveQuake(telemetry.groundAccelG);
-        },
-      }
-    );
-    worldRef.current = world;
+        {
+          onSelectStation: (idx) => {
+            setIsSubTransition(false);
+            setOverviewMode(false);
+            setSlideIndex(idx);
+            soundEngine.playTransition(1);
+          },
+          onProjectedStations: (coords) => {
+            setProjectedStations(coords);
+          },
+          onAdminTelemetry: (telemetry) => {
+            setAdminTelemetry(telemetry);
+            soundEngine.modulateActiveQuake(telemetry.groundAccelG);
+          },
+        }
+      );
+      worldRef.current = world;
+    } catch (err) {
+      console.error('WebGL scene unavailable:', err);
+    }
 
     return () => {
       soundEngine.stopQuakeAudio(0.1);
-      world.dispose();
+      world?.dispose();
       worldRef.current = null;
     };
   }, []);
