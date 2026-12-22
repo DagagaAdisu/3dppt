@@ -1,6 +1,7 @@
 import React from 'react';
 import { EXPERIMENTAL_ROUNDS } from '../data/slides';
 import { computeMmiFromPgaG } from '../utils/seismic';
+import { Tex } from './MathTex';
 
 /**
  * Exact discrete high-pass frequency response curve (Report Figure 1):
@@ -58,9 +59,9 @@ export const FrequencyResponsePlot: React.FC<{ dark?: boolean }> = ({ dark = fal
     >
       <div className="flex items-center justify-between text-[10px] mb-1 px-1">
         <span className={dark ? 'text-[#C8D9DB] font-medium' : 'text-[#082A30] font-semibold'}>
-          Filter gain |H(f)| — α = 0.8 at 50 Hz
+          Filter gain <Tex tex="|H(f)|" /> — <Tex tex="\alpha = 0.8" /> at <Tex tex="50\ \text{Hz}" />
         </span>
-        <span className="font-mono text-[#FF5A1F]">Cutoff ≈ 2 Hz</span>
+        <span className="font-mono text-[#FF5A1F]">Cutoff <Tex tex="\approx 2\ \text{Hz}" /></span>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto block" role="img" aria-label="High-pass frequency response curve with 2 Hz cutoff">
         {/* Horizontal gain grid */}
@@ -164,9 +165,9 @@ export const ExperimentMmiPlot: React.FC<ExperimentMmiPlotProps> = ({
     <div className="rounded-lg border border-[#082A30]/12 bg-[#EDF3F2] p-2">
       <div className="flex items-center justify-between text-[10px] mb-1 px-1">
         <span className="font-semibold text-[#082A30]">
-          MMI vs. PGA (log scale) — Eq. 6 &amp; Rounds R1–R5
+          <Tex tex="\mathrm{MMI}" /> vs. <Tex tex="\mathrm{PGA}" /> (log scale) — Eq. 6 &amp; Rounds R1–R5
         </span>
-        <span className="font-mono text-[#FF5A1F]">Mean Δ = 0.06 MMI</span>
+        <span className="font-mono text-[#FF5A1F]">Mean <Tex tex="\Delta = 0.06\ \mathrm{MMI}" /></span>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto block" role="img" aria-label="Experimental MMI versus PGA log-scale chart">
         {/* Horizontal MMI gridlines */}

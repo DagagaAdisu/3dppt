@@ -223,3 +223,19 @@ input[type="range"].sit-slider::-moz-range-thumb {
     animation: none !important;
   }
 }
+
+/* KaTeX math typography integration */
+.sit-tex-inline .katex {
+  font-size: 1.02em;
+  line-height: 1;
+}
+
+.sit-tex-display .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.sit-tex-display .katex {
+  font-size: 0.95em;
+}
+

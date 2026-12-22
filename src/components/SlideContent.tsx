@@ -39,6 +39,7 @@ import {
 } from './SitBrand';
 import { LiveWaveformChart } from './LiveWaveformChart';
 import { FrequencyResponsePlot, ExperimentMmiPlot } from './PhysicsPlots';
+import { Tex } from './MathTex';
 import {
   computeMmiFromPgaG,
   computePgaFromMagnitude,
@@ -276,12 +277,12 @@ export const SlideContent: React.FC<SlideContentProps> = ({
 
         <ul className="mt-5 space-y-2.5 text-[13.5px] text-[#0E3138] stagger-3">
           {[
-            ['02', 'Introduction — Waves, inertia (F = ma) & magnitude limit'],
+            ['02', <>Introduction — Waves, inertia (<Tex tex="F = ma" />) &amp; magnitude limit</>],
             ['03', 'Methodology — Gravity filter, MMI math & app code overview'],
             ['04', 'Results (Analysis) — Table 4, wave sim & SIT Admin Building'],
             ['05', 'Conclusion, Future Work & References'],
-          ].map(([num, text]) => (
-            <li key={num} className="flex items-start gap-3 pb-2 border-b border-[#082A30]/10 last:border-b-0">
+          ].map(([num, text], idx) => (
+            <li key={String(num) + idx} className="flex items-start gap-3 pb-2 border-b border-[#082A30]/10 last:border-b-0">
               <span className="font-mono text-xs font-semibold text-[#FF5A1F] pt-0.5 shrink-0 tabular-nums">
                 {num}
               </span>
@@ -392,16 +393,16 @@ export const SlideContent: React.FC<SlideContentProps> = ({
         {/* Pale mist body matching Template Page 6 */}
         <div className="bg-[#DCE7E6] px-7 py-5 text-[#082A30] space-y-4">
           <p className="text-[14px] leading-relaxed font-medium text-[#103840] stagger-2">
-            Classical mechanics — inertia (<span className="font-mono">F = ma</span>), discrete gravity separation (<span className="font-mono">α = 0.8</span>), logarithmic PGA–MMI scaling, and Gaussian wave envelopes — enables an everyday smartphone to detect deliberate shaking and produce internally consistent intensity estimates.
+            Classical mechanics — inertia (<Tex tex="F = ma" />), discrete gravity separation (<Tex tex="\alpha = 0.8" />), logarithmic <Tex tex="\mathrm{PGA}\text{–}\mathrm{MMI}" /> scaling, and Gaussian wave envelopes — enables an everyday smartphone to detect deliberate shaking and produce internally consistent intensity estimates.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 stagger-3">
             <div className="rounded-xl bg-white/80 border border-[#082A30]/10 p-3.5">
               <div className="text-xs font-bold text-[#082A30] mb-1.5">Key achievements</div>
               <ul className="space-y-1 text-[11.5px] text-[#26474D] leading-snug">
-                <li>• Real-time ~50 Hz filtering isolates shaking</li>
-                <li>• Mean Table 4 arithmetic diff: <strong>0.06 MMI</strong></li>
-                <li>• Weakest chair round = <strong>49× rest baseline</strong></li>
+                <li>• Real-time <Tex tex="\approx 50\ \text{Hz}" /> filtering isolates shaking</li>
+                <li>• Mean Table 4 arithmetic diff: <strong><Tex tex="0.06\ \mathrm{MMI}" /></strong></li>
+                <li>• Weakest chair round = <strong><Tex tex="49\times" /> rest baseline</strong></li>
                 <li>• Interactive 3D SIT Admin resonance twin</li>
               </ul>
             </div>
@@ -410,7 +411,7 @@ export const SlideContent: React.FC<SlideContentProps> = ({
               <ul className="space-y-1 text-[11.5px] text-[#26474D] leading-snug">
                 <li>• No reference calibration instrument used</li>
                 <li>• Vertical channel dominated chair test</li>
-                <li>• Filter weakens motion below ≈ 2 Hz</li>
+                <li>• Filter weakens motion below <Tex tex="\approx 2\ \text{Hz}" /></li>
                 <li>• Single phone cannot size or locate quakes</li>
               </ul>
             </div>
@@ -581,13 +582,17 @@ export const SlideContent: React.FC<SlideContentProps> = ({
             {slide.title}
           </h2>
           <p className="text-[#2C4B50] text-sm md:text-[15px] leading-relaxed max-w-[46ch] stagger-3">
-            {slide.subtitle}
+            Magnitude is logarithmic: <Tex tex="+1" /> step means <Tex tex="10\times" /> wave amplitude and <Tex tex="\approx 32\times" /> released energy. One phone can estimate local intensity (<Tex tex="\mathrm{MMI}" />), never earthquake magnitude.
           </p>
         </div>
       ) : (
         <>
           <h2 className="font-display font-bold tracking-[-0.02em] leading-[1.12] [text-wrap:balance] text-[clamp(1.45rem,2.3vw,1.98rem)] stagger-1">
-            {slide.title}
+            {slide.archetype === 'comparison' ? (
+              <>Inertia (<Tex tex="F = ma" />) vs. Magnitude &amp; Intensity</>
+            ) : (
+              slide.title
+            )}
           </h2>
           {slide.subtitle && (
             <p
@@ -595,7 +600,25 @@ export const SlideContent: React.FC<SlideContentProps> = ({
                 slide.mood === 'dark' ? 'text-[#B5CBCD]' : 'text-[#3B5B61]'
               }`}
             >
-              {slide.subtitle}
+              {slide.archetype === 'equation' ? (
+                <>
+                  A resting phone reads <Tex tex="g \approx 9.8\ \text{m/s}^2" />. Subtracting a slow moving average removes tilts below <Tex tex="\approx 2\ \text{Hz}" /> while letting seismic motion pass.
+                </>
+              ) : slide.archetype === 'simulator' ? (
+                <>
+                  One magnitude step multiplies <Tex tex="\mathrm{PGA}" /> by <Tex tex="\sqrt{10} \approx 3.2\times" />. Trigger historical presets to hear &amp; feel the live earthquake soundscape.
+                </>
+              ) : slide.archetype === 'admin-sim' ? (
+                <>
+                  Monolithic reinforced-concrete frame (no hollow blockets). Damped harmonic oscillator: <Tex tex="T_1 \approx 0.55\ \text{s}" /> (<Tex tex="f_1 \approx 1.82\ \text{Hz}" />), <Tex tex="\zeta = 5\%" />.
+                </>
+              ) : slide.archetype === 'experiment' ? (
+                <>
+                  Five rounds on a flat ceramic-floor chair (baseline <Tex tex="0.0010\,g" />) using the LSM6DSO MEMS sensor.
+                </>
+              ) : (
+                slide.subtitle
+              )}
             </p>
           )}
         </>
@@ -609,8 +632,9 @@ export const SlideContent: React.FC<SlideContentProps> = ({
               <SitAstroidIcon size={11} />
               MEMS inertia &amp; waves
             </h3>
-            <div className="font-mono text-xs bg-white/75 rounded-md px-2.5 py-1.5 text-[#082A30] border border-[#082A30]/10 mb-2.5">
-              <span className="text-[#FF5A1F] font-semibold">(1)</span>  F = ma
+            <div className="bg-white/80 rounded-lg px-3 py-2 text-[#082A30] border border-[#082A30]/10 mb-2.5 flex items-center justify-between gap-2">
+              <span className="font-mono text-xs text-[#FF5A1F] font-semibold shrink-0">(1)</span>
+              <Tex tex="F = ma" display className="flex-1 text-[15px]" />
             </div>
             <ul className="space-y-1.5 text-[12.5px] text-[#1D4047] leading-snug">
               <li>• Crustal stress releases <strong>P, S,</strong> and <strong>surface waves</strong></li>
@@ -624,7 +648,7 @@ export const SlideContent: React.FC<SlideContentProps> = ({
             </h3>
             <ul className="space-y-2 text-[12.5px] text-[#2C4B50] leading-snug">
               <li>
-                <strong className="text-[#082A30]">Magnitude (source):</strong> Energy released at the fault. +1 step = <strong>10× amplitude</strong>, <strong>≈ 32× energy</strong>.
+                <strong className="text-[#082A30]">Magnitude (source):</strong> Energy released at the fault. <Tex tex="+1" /> step <Tex tex="=" /> <strong><Tex tex="10\times" /> amplitude</strong>, <strong><Tex tex="\approx 32\times" /> energy</strong>.
               </li>
               <li>
                 <strong className="text-[#082A30]">Intensity (local):</strong> Observed shaking at one site (MMI I–XII).
@@ -640,18 +664,27 @@ export const SlideContent: React.FC<SlideContentProps> = ({
       {/* --- 3.1: GRAVITY FILTER (EQS 2-4) + FIGURE 1 --- */}
       {slide.archetype === 'equation' && (
         <div className="mt-3.5 space-y-3 stagger-3">
-          <div className="rounded-xl bg-[#EDF3F2] border border-[#082A30]/10 p-3 font-mono text-[11.5px] text-[#082A30] space-y-1">
-            <div>
-              <span className="text-[#FF5A1F] font-semibold">(2)</span> a_measured = a_ground + g
-              <span className="text-[#4B6B71] text-[10.5px] ml-2">g ≈ 9.8 m/s²</span>
+          <div className="rounded-xl bg-[#EDF3F2] border border-[#082A30]/10 px-3.5 py-2.5 text-[#082A30] space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(2)</span>
+                <Tex tex="a_{\mathrm{measured}} = a_{\mathrm{ground}} + g" className="text-[12.5px]" />
+              </div>
+              <Tex tex="g \approx 9.8\ \text{m/s}^2" className="text-[10.5px] text-[#4B6B71] shrink-0" />
             </div>
-            <div>
-              <span className="text-[#FF5A1F] font-semibold">(3)</span> g_new = α·g_old + (1 − α)·a_measured
-              <span className="text-[#4B6B71] text-[10.5px] ml-2">α = 0.8</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(3)</span>
+                <Tex tex="g_{\mathrm{new}} = \alpha\,g_{\mathrm{old}} + (1-\alpha)\,a_{\mathrm{measured}}" className="text-[12.5px]" />
+              </div>
+              <Tex tex="\alpha = 0.8" className="text-[10.5px] text-[#4B6B71] shrink-0" />
             </div>
-            <div>
-              <span className="text-[#FF5A1F] font-semibold">(4)</span> a_linear = a_measured − g_new
-              <span className="text-[#4B6B71] text-[10.5px] ml-2">f = 1/T</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(4)</span>
+                <Tex tex="a_{\mathrm{linear}} = a_{\mathrm{measured}} - g_{\mathrm{new}}" className="text-[12.5px]" />
+              </div>
+              <Tex tex="f = 1/T" className="text-[10.5px] text-[#4B6B71] shrink-0" />
             </div>
           </div>
 
@@ -686,12 +719,21 @@ export const SlideContent: React.FC<SlideContentProps> = ({
       {/* --- 3.2: PGA TO MMI (EQS 5-7) + INTERACTIVE SHAKE-TABLE CITY --- */}
       {slide.archetype === 'figure-mmi' && (
         <div className="mt-3.5 space-y-3 stagger-3">
-          <div className="rounded-xl bg-[#EDF3F2] border border-[#082A30]/10 p-3 font-mono text-[11.5px] text-[#082A30] space-y-1">
-            <div><span className="text-[#FF5A1F] font-semibold">(5)</span> PGA = max |a_linear,z(t)|</div>
-            <div><span className="text-[#FF5A1F] font-semibold">(6)</span> MMI = 3.66 · log₁₀(PGA_cm/s²) − 1.66</div>
-            <div><span className="text-[#FF5A1F] font-semibold">(7)</span> PGA_cm/s² = PGA_g × 980.665</div>
-            <div className="pt-1 border-t border-[#082A30]/10 text-[10.5px] text-[#3B5B61]">
-              Example: 0.1556 g = 152.6 cm/s² → <strong>MMI 6.3 (Strong)</strong>
+          <div className="rounded-xl bg-[#EDF3F2] border border-[#082A30]/10 px-3.5 py-2.5 text-[#082A30] space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(5)</span>
+              <Tex tex="\mathrm{PGA} = \max \lvert a_{\mathrm{linear},z}(t) \rvert" className="text-[12.5px]" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(6)</span>
+              <Tex tex="\mathrm{MMI} = 3.66\,\log_{10}\!\left(\mathrm{PGA}_{\mathrm{cm/s^2}}\right) - 1.66" className="text-[12.5px]" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-[#FF5A1F] font-semibold shrink-0">(7)</span>
+              <Tex tex="\mathrm{PGA}_{\mathrm{cm/s^2}} = \mathrm{PGA}_g \times 980.665" className="text-[12.5px]" />
+            </div>
+            <div className="pt-1.5 border-t border-[#082A30]/10 text-[11px] text-[#3B5B61]">
+              Example: <Tex tex="0.1556\,g = 152.6\ \text{cm/s}^2 \implies \mathrm{MMI} = 6.3" /> <strong>(Strong)</strong>
             </div>
           </div>
 
@@ -747,9 +789,9 @@ export const SlideContent: React.FC<SlideContentProps> = ({
           {/* 4-Stage Pipeline Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10.5px]">
             {[
-              { icon: Cpu, title: '1. Sensor Input', desc: 'LSM6DSO @ ~50 Hz' },
-              { icon: Filter, title: '2. Gravity Filter', desc: 'Low/High-pass α = 0.8' },
-              { icon: Activity, title: '3. PGA → MMI', desc: 'Eq. (6) log₁₀ scaling' },
+              { icon: Cpu, title: '1. Sensor Input', desc: <>LSM6DSO @ <Tex tex="\approx 50\ \text{Hz}" /></> },
+              { icon: Filter, title: '2. Gravity Filter', desc: <>High-pass <Tex tex="\alpha = 0.8" /></> },
+              { icon: Activity, title: '3. PGA → MMI', desc: <>Eq. (6) <Tex tex="\log_{10}" /> scaling</> },
               { icon: Bell, title: '4. Alert & Log', desc: 'Threshold + History' },
             ].map(({ icon: Icon, title, desc }) => (
               <div
@@ -834,11 +876,11 @@ export const SlideContent: React.FC<SlideContentProps> = ({
               <thead className="bg-[#041418] text-[#DCE7E6] text-[10px]">
                 <tr>
                   <th className="py-1.5 px-2.5">Rnd</th>
-                  <th className="py-1.5 px-2">PGA (g)</th>
-                  <th className="py-1.5 px-2">cm/s²</th>
+                  <th className="py-1.5 px-2"><Tex tex="\mathrm{PGA}\,(g)" /></th>
+                  <th className="py-1.5 px-2"><Tex tex="\text{cm/s}^2" /></th>
                   <th className="py-1.5 px-2">Shown</th>
                   <th className="py-1.5 px-2">Eq. 6</th>
-                  <th className="py-1.5 px-2.5 text-right">Δ</th>
+                  <th className="py-1.5 px-2.5 text-right"><Tex tex="\Delta" /></th>
                 </tr>
               </thead>
               <tbody>
@@ -873,7 +915,7 @@ export const SlideContent: React.FC<SlideContentProps> = ({
           </div>
 
           <p className="text-[11px] text-[#B5CBCD] leading-snug">
-            Weakest round (0.0487 g) = <strong className="text-white">49× rest</strong>; strongest (0.3456 g) = <strong className="text-white">346× rest</strong>. Agreement with Eq. 6 confirms arithmetic consistency — not calibrated accuracy.
+            Weakest round (<Tex tex="0.0487\,g" />) = <strong className="text-white"><Tex tex="49\times" /> rest</strong>; strongest (<Tex tex="0.3456\,g" />) = <strong className="text-white"><Tex tex="346\times" /> rest</strong>. Agreement with Eq. 6 confirms arithmetic consistency — not calibrated accuracy.
           </p>
         </div>
       )}
@@ -1008,12 +1050,21 @@ export const SlideContent: React.FC<SlideContentProps> = ({
                 Stop simulation
               </button>
             )}
-            <span className="text-[10px] text-[#9CB7BA] font-mono">
-              (8) 0.015·10^0.5(M−4) · (9) μ=0.4T, σ=0.25T
-            </span>
           </div>
-          <p className="text-[10.5px] text-[#9CB7BA] leading-snug border-t border-white/10 pt-2">
-            Math note: at <span className="font-mono text-[#E6F0F0]">M6.0, T=15s, f=2Hz</span>, envelope peaks at <span className="font-mono">t=6s</span> where <span className="font-mono">sin(24π)=0</span>; max ±0.150g swings occur at <span className="font-mono">5.875s / 6.125s</span>.
+
+          <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-[#E6F0F0] space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10.5px] text-[#FF7A47] font-semibold shrink-0">(8)</span>
+              <Tex tex="\mathrm{PGA}^{*}(M) = 0.015 \cdot 10^{0.5(M - 4)}" className="text-[11.5px]" />
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto sit-scroll">
+              <span className="font-mono text-[10.5px] text-[#FF7A47] font-semibold shrink-0">(9)</span>
+              <Tex tex="a(t) = \mathrm{PGA}^{*}\,e^{-\frac{(t-\mu)^2}{2\sigma^2}}\sin(2\pi f t),\;\mu = 0.4T,\;\sigma = 0.25T" className="text-[11.5px]" />
+            </div>
+          </div>
+
+          <p className="text-[10.5px] text-[#9CB7BA] leading-snug">
+            Math note: at <Tex tex="M6.0,\;T=15\ \text{s},\;f=2\ \text{Hz}" className="text-[#E6F0F0]" />, envelope peaks at <Tex tex="t=6\ \text{s}" /> where <Tex tex="\sin(24\pi)=0" />; max <Tex tex="\pm 0.150\,g" /> swings occur at <Tex tex="5.875\ \text{s}\;/\;6.125\ \text{s}" />.
           </p>
         </div>
       )}
@@ -1161,7 +1212,10 @@ export const SlideContent: React.FC<SlideContentProps> = ({
                 : 'bg-white/6 border-white/12 text-[#D6E3E2]'
             }`}
           >
-            <strong>{adminTelemetry.statusLabel}.</strong> Standard monolithic reinforced concrete (T₁ ≈ 0.55 s, ζ = 5%, code life-safety drift ≈ 1.5%).
+            <div className="mb-1.5 flex items-center gap-2">
+              <Tex tex="m\ddot{u} + c\dot{u} + ku = -m\ddot{u}_g(t)" className="text-[11.5px] text-[#FF9B74]" />
+            </div>
+            <strong>{adminTelemetry.statusLabel}.</strong> Standard monolithic reinforced concrete (<Tex tex="T_1 \approx 0.55\ \text{s},\;\zeta = 5\%" />, code life-safety drift <Tex tex="\approx 1.5\%" />).
           </div>
         </div>
       )}
