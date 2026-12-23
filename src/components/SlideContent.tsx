@@ -910,6 +910,33 @@ export const SlideContent: React.FC<SlideContentProps> = ({
             </table>
           </div>
 
+          <div className="rounded-xl border border-white/14 bg-[#041418]/80 p-3">
+            <div className="flex items-center justify-between gap-2 mb-2 text-[11px]">
+              <span className="font-semibold text-[#F2F6F6] flex items-center gap-1.5">
+                <Play className="w-3 h-3 text-[#FF7A47] fill-current" />
+                Experiment Video
+              </span>
+              <a
+                href="https://youtube.com/shorts/AKyvvcBPJ20"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10.5px] font-medium text-[#FF7A47] hover:text-white transition-colors"
+              >
+                Open on YouTube
+              </a>
+            </div>
+            <div className="aspect-[9/16] w-full max-w-[230px] mx-auto rounded-lg overflow-hidden border border-white/10 bg-black">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/AKyvvcBPJ20?rel=0"
+                title="Cost-Effective Seismometer Experiment Video"
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          </div>
+
           <div className="rounded-xl bg-white p-1.5">
             <ExperimentMmiPlot activeRound={activeExpRound} onSelectRound={setActiveExpRound} />
           </div>
